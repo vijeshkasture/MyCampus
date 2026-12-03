@@ -100,17 +100,20 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!email.trim() || !password.trim()) {
+    const cleanEmail = email.trim();
+    const cleanPassword = password.trim();
+
+    if (!cleanEmail || !cleanPassword) {
       setErrorMessage('Please provide both email and password.');
       return;
     }
 
     try {
       setIsLoading(true);
-      if (isSupabaseActive && !email.endsWith('@mycampus.demo') && signInWithSupabase) {
-        await signInWithSupabase(email, password);
+      if (isSupabaseActive && !cleanEmail.toLowerCase().endsWith('@mycampus.demo') && signInWithSupabase) {
+        await signInWithSupabase(cleanEmail, cleanPassword);
       } else {
-        await login(email, password);
+        await login(cleanEmail, cleanPassword);
       }
     } catch (err: unknown) {
       console.error(err);
@@ -249,7 +252,16 @@ export const LoginPage: React.FC = () => {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    const nextEmail = e.target.value;
+                    setEmail(nextEmail);
+                    const matched = DEMO_PROFILES.find(
+                      (p) => p.email.toLowerCase() === nextEmail.trim().toLowerCase()
+                    );
+                    if (matched) {
+                      setSelectedProfileId(matched.id);
+                    }
+                  }}
                   placeholder="demo1@mycampus.demo"
                   className="w-full pl-10 pr-4 py-2.5 bg-[#111311] text-[#F3F0E8] border border-[#353830] rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#C6FF3D] focus:ring-1 focus:ring-[#C6FF3D] font-mono transition-all"
                   required

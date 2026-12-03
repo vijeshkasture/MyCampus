@@ -73,33 +73,38 @@ All demo accounts share the password: `demo123`
 ```
 MyCampus/
 ├── .gitignore
-├── .env.example              # Frontend environment template
-├── package.json              # React + Vite dependencies
-├── tailwind.config.js        # Tailwind design tokens
-├── vite.config.ts            # Vite configuration
+├── vercel.json               # Vercel multi-service configuration
 │
-├── src/                      # Frontend Application (React 18 + TypeScript)
-│   ├── components/
-│   │   ├── common/           # Brand Logo, ThemeToggle, Badge, Modal, Toast
-│   │   ├── events/           # EventCard, EventDetailModal, AddEventModal
-│   │   ├── layout/           # Header, Sidebar, MobileNav
-│   │   └── tasks/            # TaskItem, AddTaskModal
-│   ├── context/
-│   │   ├── AuthContext.tsx   # Demo authentication & session management
-│   │   ├── EventContext.tsx  # Events, tasks, and notifications state
-│   │   └── ThemeContext.tsx  # Dynamic 4-theme styling system
-│   ├── pages/
-│   │   ├── LandingPage.tsx   # Public SaaS landing page (/)
-│   │   ├── LoginPage.tsx     # Demo login page with autofill (/login)
-│   │   ├── Dashboard.tsx     # Command center overview
-│   │   ├── MyEvents.tsx      # Registered & saved events
-│   │   ├── Timeline.tsx      # Chronological agenda feed
-│   │   ├── AIImporter.tsx    # Gemini multimodal flyer & text importer
-│   │   ├── DiscoverEvents.tsx# Campus catalog & search
-│   │   └── Settings.tsx      # Student profile & theme preferences
-│   └── lib/
-│       ├── api.ts            # Typed REST client with bearer token injection
-│       └── utils.ts          # Tailwind merge utilities
+├── frontend/                 # Frontend Application (React 18 + TypeScript + Vite)
+│   ├── .env.example          # Frontend environment template
+│   ├── index.html            # HTML entry point
+│   ├── package.json          # React + Vite dependencies
+│   ├── tailwind.config.js    # Tailwind design tokens
+│   ├── tsconfig.json         # TypeScript configuration
+│   ├── vite.config.ts        # Vite configuration & /api dev proxy
+│   └── src/
+│       ├── components/
+│       │   ├── common/       # Brand Logo, ThemeToggle, Badge, Modal, Toast
+│       │   ├── events/       # EventCard, EventDetailModal, AddEventModal
+│       │   ├── layout/       # Header, Sidebar, MobileNav
+│       │   └── tasks/        # TaskItem, AddTaskModal
+│       ├── context/
+│       │   ├── AuthContext.tsx   # Demo authentication & session management
+│       │   ├── EventContext.tsx  # Events, tasks, and notifications state
+│       │   └── ThemeContext.tsx  # Dynamic theme styling system
+│       ├── pages/
+│       │   ├── LandingPage.tsx   # Public SaaS landing page (/)
+│       │   ├── LoginPage.tsx     # Demo login page with autofill (/login)
+│       │   ├── Dashboard.tsx     # Command center overview
+│       │   ├── MyEvents.tsx      # Registered & saved events
+│       │   ├── Timeline.tsx      # Chronological agenda feed
+│       │   ├── AIImporter.tsx    # Gemini multimodal flyer & text importer
+│       │   ├── DiscoverEvents.tsx# Campus catalog & search
+│       │   └── Settings.tsx      # Student profile & theme preferences
+│       └── lib/
+│           ├── api.ts            # Typed REST client with bearer token & fallback
+│           ├── localDemoStore.ts # Offline demo sandbox store
+│           └── utils.ts          # Tailwind merge utilities
 │
 └── backend/                  # Backend Application (FastAPI + SQLite)
     ├── .env.example          # Backend environment template
@@ -198,8 +203,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 In a new terminal window:
 ```powershell
-# 1. From the project root
-cd MyCampus
+# 1. Navigate to frontend directory
+cd frontend
 
 # 2. Install dependencies
 npm install
@@ -217,8 +222,10 @@ frontend. In production, the frontend calls `/api/*` on the current domain. Do n
 `VITE_API_BASE_URL` in Vercel unless intentionally overriding this same-domain routing.
 
 Configure backend secrets and database settings as environment variables for the `backend` service.
-The current backend defaults to SQLite, which is not durable across Vercel function instances or
-deployments; use a managed database before relying on production data persistence.
+When `DATABASE_URL` is not set on Vercel, the backend uses `/tmp/mycampus.db` so the function can
+start despite the read-only deployment filesystem. This database is temporary and may differ
+between function instances; configure a managed `DATABASE_URL` before relying on production data
+persistence.
 
 ---
 
@@ -247,6 +254,7 @@ cd backend
 
 ### Production Build Verification
 ```powershell
+cd frontend
 npm run build
 ```
 

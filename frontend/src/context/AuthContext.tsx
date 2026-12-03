@@ -38,15 +38,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const navigate = useCallback((route: string) => {
     if (typeof window !== 'undefined') {
-      setCurrentRoute((prev) => {
-        if (prev === route && window.location.pathname === route) {
-          return prev;
-        }
-        if (window.location.pathname !== route) {
-          window.history.pushState(null, '', route);
-        }
-        return route;
-      });
+      if (window.location.pathname !== route) {
+        window.history.pushState(null, '', route);
+      }
+      setCurrentRoute(route);
     }
   }, []);
 
@@ -87,17 +82,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<DemoUser> => {
-    setIsLoadingAuth(true);
-    try {
-      const res = await api.auth.demoLogin(email, password);
-      setToken(res.token);
-      setUser(res.user);
-      localStorage.setItem('mycampus_demo_user', JSON.stringify(res.user));
-      navigate('/dashboard');
-      return res.user;
-    } finally {
-      setIsLoadingAuth(false);
-    }
+    const res = await api.auth.demoLogin(email, password);
+    setToken(res.token);
+    setUser(res.user);
+    localStorage.setItem('mycampus_demo_user', JSON.stringify(res.user));
+    navigate('/dashboard');
+    return res.user;
   }, [navigate]);
 
   const isSupabaseActive = isSupabaseConfigured();
@@ -119,32 +109,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithSupabase = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error('Supabase client not configured.');
-    setIsLoadingAuth(true);
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      if (data.session) {
-        const u: DemoUser = {
-          id: data.user.id,
-          email: data.user.email || email,
-          name: data.user.user_metadata?.full_name || email.split('@')[0],
-          role: 'explorer',
-          role_title: 'Student Explorer',
-          department: 'General Studies',
-          year_of_study: '1st Year',
-          student_id: data.user.id.slice(0, 8).toUpperCase(),
-          avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
-          is_admin: false,
-        };
-        setAuthToken(data.session.access_token);
-        setToken(data.session.access_token);
-        setUser(u);
-        localStorage.setItem('mycampus_demo_user', JSON.stringify(u));
-        navigate('/dashboard');
-        return data;
-      }
-    } finally {
-      setIsLoadingAuth(false);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (data.session) {
+      const u: DemoUser = {
+        id: data.user.id,
+        email: data.user.email || email,
+        name: data.user.user_metadata?.full_name || email.split('@')[0],
+        role: 'explorer',
+        role_title: 'Student Explorer',
+        department: 'General Studies',
+        year_of_study: '1st Year',
+        student_id: data.user.id.slice(0, 8).toUpperCase(),
+        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+        is_admin: false,
+      };
+      setAuthToken(data.session.access_token);
+      setToken(data.session.access_token);
+      setUser(u);
+      localStorage.setItem('mycampus_demo_user', JSON.stringify(u));
+      navigate('/dashboard');
+      return data;
     }
   }, [navigate]);
 

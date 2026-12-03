@@ -8,7 +8,12 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./mycampus.db")
+default_database_url = (
+    "sqlite:////tmp/mycampus.db"
+    if os.getenv("VERCEL") == "1"
+    else "sqlite:///./mycampus.db"
+)
+DATABASE_URL = os.getenv("DATABASE_URL", default_database_url)
 
 # For SQLite, check if relative path and anchor to backend root
 if DATABASE_URL.startswith("sqlite:///./"):
@@ -53,4 +58,3 @@ def init_db():
                     conn.commit()
             except Exception:
                 pass
-
